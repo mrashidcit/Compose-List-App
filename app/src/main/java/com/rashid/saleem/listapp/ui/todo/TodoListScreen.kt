@@ -12,7 +12,8 @@ fun TodoListScreen(
     val todoList = viewModel.todoList
 
     TodoListContent(
-        todoList = todoList
+        todoList = todoList,
+        onAction = viewModel::onAction
     )
 
 }
