@@ -3,8 +3,10 @@ package com.rashid.saleem.listapp.ui.todo
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.collectLatest
 
@@ -14,6 +16,7 @@ fun TodoListScreen(
 ) {
 
     val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val todoList = viewModel.todoList
 
     LaunchedEffect(true) {
@@ -27,6 +30,7 @@ fun TodoListScreen(
     }
 
     TodoListContent(
+        uiState = uiState,
         todoList = todoList,
         onAction = viewModel::onAction
     )

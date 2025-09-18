@@ -34,4 +34,13 @@ class TodoRepository {
         todoArrayList.removeAt(itemIndex)
     }
 
+    fun delete(items: List<TodoModel>) {
+        items.forEachIndexed { index, todo ->
+            todoArrayList.removeIf { it.id == todo.id }
+        }
+
+    }
+
+
+
 }

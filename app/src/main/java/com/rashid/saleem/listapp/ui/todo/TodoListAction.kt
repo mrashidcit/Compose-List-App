@@ -6,5 +6,9 @@ sealed interface TodoListAction {
 
     data class UpdateTodo(val value: TodoModel): TodoListAction
     data class DeleteTodo(val value: TodoModel): TodoListAction
+    data class ItemOnLongClick(val value: TodoModel): TodoListAction
+    data class ItemOnClick(val value: TodoModel): TodoListAction
+    data object CancelOnClick: TodoListAction
+    data object DeleteOnClick: TodoListAction
 
 }

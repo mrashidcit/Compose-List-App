@@ -1,8 +1,11 @@
 package com.rashid.saleem.listapp.ui.todo
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,10 +41,70 @@ import com.rashid.saleem.listapp.ui.theme.ListAppTheme
 
 @Composable
 fun TodoListContent(
+    uiState: TodoListUiState,
     todoList: List<TodoModel>,
     onAction: (TodoListAction) -> Unit
 ) {
 
+    Box(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        TodoLazyColumn(todoList, onAction)
+
+        if (uiState.isSelectionModeEnabled) {
+            ButtonsContainer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp)
+                    .align(Alignment.BottomCenter),
+                cancelOnClick = {
+                    onAction(TodoListAction.CancelOnClick)
+                },
+                deleteOnClick = {
+                    onAction(TodoListAction.DeleteOnClick)
+                }
+            )
+        }
+    }
+
+
+}
+
+@Composable
+private fun ButtonsContainer(
+    modifier: Modifier = Modifier,
+    cancelOnClick: () -> Unit,
+    deleteOnClick: () -> Unit,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Button(
+            onClick = cancelOnClick,
+            modifier = Modifier.weight(1f)
+        ) {
+            Text("Cancel")
+        }
+        Button(
+            onClick = deleteOnClick,
+            modifier = Modifier.weight(1f),
+            colors = ButtonDefaults.buttonColors().copy(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError
+            )
+        ) {
+            Text("Delete")
+        }
+
+    }
+}
+
+@Composable
+private fun TodoLazyColumn(
+    todoList: List<TodoModel>,
+    onAction: (TodoListAction) -> Unit
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -48,6 +114,12 @@ fun TodoListContent(
         items(todoList) { todo ->
             ListItem(
                 todo = todo,
+                itemOnLongClick = {
+                    onAction(TodoListAction.ItemOnLongClick(todo))
+                },
+                itemOnClick = {
+                    onAction(TodoListAction.ItemOnClick(todo))
+                },
                 onCheckedChange = { value ->
                     val updatedTodo = todo.copy(
                         isCompleted = value
@@ -64,12 +136,14 @@ fun TodoListContent(
         }
 
     }
-
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ListItem(
     todo: TodoModel,
+    itemOnLongClick: () -> Unit,
+    itemOnClick: () -> Unit,
     onCheckedChange: (Boolean) -> Unit,
     deleteOnClick: () -> Unit
 ) {
@@ -77,12 +151,19 @@ private fun ListItem(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = if (todo.isSelected)
+                    Color.Gray.copy(0.5f)
+                else
+                    MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(20.dp)
+            )
+            .combinedClickable(
+                onLongClick = itemOnLongClick,
+                onClick = itemOnClick
             )
             .padding(
                 vertical = 16.dp
-            ) ,
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
@@ -121,6 +202,9 @@ private fun ListItem(
 @Composable
 private fun TodoListContentPreview() {
 
+    val uiState = remember {
+        TodoListUiState()
+    }
     val todoList = remember {
         dummyTodoList().subList(0, 10)
     }
@@ -128,6 +212,7 @@ private fun TodoListContentPreview() {
     ListAppTheme {
         Surface {
             TodoListContent(
+                uiState = uiState,
                 todoList = todoList,
                 onAction = { }
             )
