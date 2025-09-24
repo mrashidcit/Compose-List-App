@@ -20,12 +20,12 @@ class TodoListViewModel: ViewModel() {
 
     private val _uiState = MutableStateFlow(TodoListUiState())
     val uiState = _uiState.asStateFlow()
-    private val _todoList: HashMap<String, List<TodoModel>> = hashMapOf()
+    private val _todoHashMap: HashMap<String, SnapshotStateList<TodoModel>> = hashMapOf()
     private val _events = MutableSharedFlow<TodoListEvent>()
     val events = _events.asSharedFlow()
 
-    val todoList: Map<String, List<TodoModel>>
-        get() = _todoList
+    val todoMap: Map<String, List<TodoModel>>
+        get() = _todoHashMap
 
 
     init {
@@ -42,107 +42,121 @@ class TodoListViewModel: ViewModel() {
             }
             .sortedByDescending { it.createdAt }
             .groupBy { it.presentableCreatedAt }
+            .mapValues { (_, value) ->
+                mutableStateListOf<TodoModel>().apply {
+                    addAll(value)
+                }
+            }
 
-        _todoList.putAll(items)
+        _todoHashMap.putAll(items)
     }
 
     fun onAction(action: TodoListAction) {
         when(action) {
-            is TodoListAction.UpdateTodo -> updateTodo(action.value)
-            is TodoListAction.DeleteTodo -> deleteTodo(action.value)
-            is TodoListAction.ItemOnClick -> itemOnClick(action.value)
-            is TodoListAction.ItemOnLongClick -> itemOnLongClick(action.value)
+            is TodoListAction.UpdateTodo -> updateTodo(action.key, action.value)
+            is TodoListAction.DeleteIconOnClick -> deleteIconOnClick(action.key, action.value)
+            is TodoListAction.ItemOnClick -> itemOnClick(action.key, action.value)
+            is TodoListAction.ItemOnLongClick -> itemOnLongClick(action.key, action.value)
             TodoListAction.CancelOnClick -> cancelOnClick()
             TodoListAction.DeleteOnClick -> deleteOnClick()
         }
     }
 
     private fun cancelOnClick() {
-        /**
-        val selectedItems = _todoList.filter { it.isSelected }
 
-        selectedItems.forEachIndexed { index, todo ->
-            val itemIndex = _todoList.indexOf(todo)
-            val updatedTodo = todo.copy(
-                isSelected = false
-            )
-            _todoList.set(itemIndex, updatedTodo)
+        _todoHashMap.forEach { (key, items) ->
+            val selectedItems = items.filter { it.isSelected }
+
+            selectedItems.forEachIndexed { index, todo ->
+                val itemIndex = items.indexOf(todo)
+                val updatedTodo = todo.copy(
+                    isSelected = false
+                )
+                items.set(itemIndex, updatedTodo)
+            }
         }
-
         _uiState.update {
             it.copy(
                 isSelectionModeEnabled = false
             )
         }
-        */
     }
 
     private fun deleteOnClick() {
-        /**
-        val selectedItems = _todoList.filter { it.isSelected }
 
-        repository.delete(selectedItems)
+        _todoHashMap.forEach { (key, items) ->
 
-        _todoList.removeIf { it.isSelected }
+            val selectedItems = items.filter { it.isSelected }
+
+            repository.delete(selectedItems)
+
+            items.removeIf { it.isSelected }
+        }
+
+
         _uiState.update {
             it.copy(
                 isSelectionModeEnabled = false
             )
         }
         showToast("Items Successfully Deleted")
-        */
     }
 
-    private fun itemOnClick(value: TodoModel) {
-        /**
+    private fun itemOnClick(key: String, value: TodoModel) {
+
         if (!uiState.value.isSelectionModeEnabled) return
 
-        val itemIndex = _todoList.indexOf(value)
+        val items = _todoHashMap.get(key) ?: return
+
+        val itemIndex = items.indexOf(value)
         if (itemIndex == -1) return
         val updatedValue = value.copy(
             isSelected = !value.isSelected
         )
-        _todoList.set(itemIndex, updatedValue)
-        */
+        items.set(itemIndex, updatedValue)
     }
 
-    private fun itemOnLongClick(value: TodoModel) {
-        /**
-        val itemIndex = _todoList.indexOf(value)
+    private fun itemOnLongClick(key: String, value: TodoModel) {
+
+        val items = _todoHashMap.get(key) ?: return
+
+        val itemIndex = items.indexOf(value)
         if (itemIndex == -1) return
         val updatedValue = value.copy(
             isSelected = true
         )
-        _todoList.set(itemIndex, updatedValue)
+        items.set(itemIndex, updatedValue)
         _uiState.update {
             it.copy(
                 isSelectionModeEnabled = true
             )
         }
-        */
     }
 
-    private fun deleteTodo(value: TodoModel) {
-        /**
+    private fun deleteIconOnClick(key: String, value: TodoModel) {
+
         repository.delete(value.id)
 
-        _todoList.remove(value)
+        val items = _todoHashMap.get(key) ?: return
+
+        items.remove(value)
         showToast("Successfully Deleted")
-        */
     }
 
     private fun showToast(message: String) = viewModelScope.launch {
         _events.emit(TodoListEvent.ShowToast(message))
     }
 
-    private fun updateTodo(value: TodoModel) {
-        /**
+    private fun updateTodo(key: String, value: TodoModel) {
+
         repository.update(value)
 
-        val itemIndex = todoList.indexOfFirst { it.id == value.id }
+        val items = _todoHashMap.get(key) ?: return
+
+        val itemIndex = items.indexOfFirst { it.id == value.id }
         if (itemIndex == -1) return
-        _todoList.set(itemIndex, value)
-        */
+        items.set(itemIndex, value)
+
     }
 
 

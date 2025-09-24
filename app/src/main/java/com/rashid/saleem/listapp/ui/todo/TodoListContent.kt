@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rashid.saleem.listapp.R
 import com.rashid.saleem.listapp.data.models.TodoModel
-import com.rashid.saleem.listapp.data.models.dummyTodoList
 import com.rashid.saleem.listapp.ui.theme.ListAppTheme
 
 @Composable
@@ -112,7 +111,7 @@ private fun TodoLazyColumn(
         contentPadding = PaddingValues(16.dp)
     ) {
 
-        todoList.forEach { key, value ->
+        todoList.forEach { key, values ->
 
             stickyHeader(
                 key = key
@@ -129,14 +128,14 @@ private fun TodoLazyColumn(
                 )
             }
 
-            items(value) { todo ->
+            items(values) { todo ->
                 ListItem(
                     todo = todo,
                     itemOnLongClick = {
-                        onAction(TodoListAction.ItemOnLongClick(todo))
+                        onAction(TodoListAction.ItemOnLongClick(key, todo))
                     },
                     itemOnClick = {
-                        onAction(TodoListAction.ItemOnClick(todo))
+                        onAction(TodoListAction.ItemOnClick(key, todo))
                     },
                     onCheckedChange = { value ->
                         val updatedTodo = todo.copy(
@@ -144,11 +143,11 @@ private fun TodoLazyColumn(
                         )
 
                         onAction(
-                            TodoListAction.UpdateTodo(updatedTodo)
+                            TodoListAction.UpdateTodo(key, updatedTodo)
                         )
                     },
                     deleteOnClick = {
-                        onAction(TodoListAction.DeleteTodo(todo))
+                        onAction(TodoListAction.DeleteIconOnClick(key, todo))
                     }
                 )
             }
