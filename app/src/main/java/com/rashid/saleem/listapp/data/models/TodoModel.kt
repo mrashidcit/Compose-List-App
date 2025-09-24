@@ -9,6 +9,7 @@ data class TodoModel(
     val isCompleted: Boolean,
     val isSelected: Boolean = false,
     val createdAt: LocalDate,
+    val presentableCreatedAt: String = "",
 )
 
 fun dummyTodoList() = listOf(

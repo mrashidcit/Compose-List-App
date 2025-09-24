@@ -42,7 +42,7 @@ import com.rashid.saleem.listapp.ui.theme.ListAppTheme
 @Composable
 fun TodoListContent(
     uiState: TodoListUiState,
-    todoList: List<TodoModel>,
+    todoList: Map<String, List<TodoModel>>,
     onAction: (TodoListAction) -> Unit
 ) {
 
@@ -100,9 +100,10 @@ private fun ButtonsContainer(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TodoLazyColumn(
-    todoList: List<TodoModel>,
+    todoList: Map<String, List<TodoModel>>,
     onAction: (TodoListAction) -> Unit
 ) {
     LazyColumn(
@@ -111,29 +112,51 @@ private fun TodoLazyColumn(
         contentPadding = PaddingValues(16.dp)
     ) {
 
-        items(todoList) { todo ->
-            ListItem(
-                todo = todo,
-                itemOnLongClick = {
-                    onAction(TodoListAction.ItemOnLongClick(todo))
-                },
-                itemOnClick = {
-                    onAction(TodoListAction.ItemOnClick(todo))
-                },
-                onCheckedChange = { value ->
-                    val updatedTodo = todo.copy(
-                        isCompleted = value
-                    )
+        todoList.forEach { key, value ->
 
-                    onAction(
-                        TodoListAction.UpdateTodo(updatedTodo)
-                    )
-                },
-                deleteOnClick = {
-                    onAction(TodoListAction.DeleteTodo(todo))
-                }
-            )
+            stickyHeader(
+                key = key
+            ) {
+                Text(
+                    text = key,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = Color.Gray,
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .padding(16.dp)
+                )
+            }
+
+            items(value) { todo ->
+                ListItem(
+                    todo = todo,
+                    itemOnLongClick = {
+                        onAction(TodoListAction.ItemOnLongClick(todo))
+                    },
+                    itemOnClick = {
+                        onAction(TodoListAction.ItemOnClick(todo))
+                    },
+                    onCheckedChange = { value ->
+                        val updatedTodo = todo.copy(
+                            isCompleted = value
+                        )
+
+                        onAction(
+                            TodoListAction.UpdateTodo(updatedTodo)
+                        )
+                    },
+                    deleteOnClick = {
+                        onAction(TodoListAction.DeleteTodo(todo))
+                    }
+                )
+            }
+
+
         }
+
+
 
     }
 }
@@ -206,7 +229,7 @@ private fun TodoListContentPreview() {
         TodoListUiState()
     }
     val todoList = remember {
-        dummyTodoList().subList(0, 10)
+        hashMapOf<String, List<TodoModel>>()
     }
 
     ListAppTheme {
