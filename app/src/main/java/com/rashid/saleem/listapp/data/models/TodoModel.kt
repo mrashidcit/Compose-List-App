@@ -53,7 +53,7 @@ fun dummyTodoList() = listOf(
     TodoModel(33, "Clean Garage", "Sort out old boxes and organize tools.", false, false, LocalDate.of(2025, 9, 12)),
 
     // 14-Sep-2025 (10 entries)
-    TodoModel(34, "Install Updates", "Update system software and apps on laptop.", false, false, LocalDate.of(2025, 9, 14)),
+    TodoModel(34, "Install Updates", "Update system software and apps on laptop. Update system software and apps on laptop.Update system software and apps on laptop.Update system software and apps on laptop.Update system software and apps on laptop.", false, false, LocalDate.of(2025, 9, 14)),
     TodoModel(35, "Practice Guitar", "Play guitar for at least 20 minutes.", false, false, LocalDate.of(2025, 9, 14)),
     TodoModel(36, "Order Medicines", "Buy prescribed medicines online.", false, false, LocalDate.of(2025, 9, 14)),
     TodoModel(37, "Fix Bike", "Check and repair the bicycle brakes.", false, false, LocalDate.of(2025, 9, 14)),

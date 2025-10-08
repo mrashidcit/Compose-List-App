@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -25,12 +28,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -156,7 +163,6 @@ private fun TodoLazyColumn(
         }
 
 
-
     }
 }
 
@@ -169,6 +175,15 @@ private fun ListItem(
     onCheckedChange: (Boolean) -> Unit,
     deleteOnClick: () -> Unit
 ) {
+
+    var expandIconVisibility by remember {
+        mutableStateOf(false)
+    }
+    var isExpanded by remember {
+        mutableStateOf(false)
+    }
+
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -201,15 +216,47 @@ private fun ListItem(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = todo.description,
+                maxLines = if (isExpanded) Int.MAX_VALUE else 2,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { textLayoutResult ->
+                    expandIconVisibility = textLayoutResult.hasVisualOverflow
+                }
             )
 
-            Icon(
-                painter = painterResource(R.drawable.baseline_delete_24),
-                contentDescription = null,
-                modifier = Modifier.clickable(
-                    onClick = deleteOnClick
+            Row(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.baseline_delete_24),
+                    contentDescription = null,
+                    modifier = Modifier.clickable(
+                        onClick = deleteOnClick
+                    )
                 )
-            )
+
+                if (expandIconVisibility || isExpanded) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = if (isExpanded)
+                                Icons.Default.KeyboardArrowUp
+                            else
+                                Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .clickable(
+                                    onClick = {
+                                        isExpanded = !isExpanded
+                                    }
+                                )
+                        )
+                    }
+                }
+
+
+            }
         }
 
         Checkbox(
