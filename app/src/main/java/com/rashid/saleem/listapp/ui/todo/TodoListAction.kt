@@ -8,6 +8,8 @@ sealed interface TodoListAction {
     data class DeleteIconOnClick(val key: String, val value: TodoModel): TodoListAction
     data class ItemOnLongClick(val key: String, val value: TodoModel): TodoListAction
     data class ItemOnClick(val key: String, val value: TodoModel): TodoListAction
+    data class CollapseListGroup(val key: String): TodoListAction
+    data class ExpandListGroup(val key: String): TodoListAction
     data object CancelOnClick: TodoListAction
     data object DeleteOnClick: TodoListAction
 

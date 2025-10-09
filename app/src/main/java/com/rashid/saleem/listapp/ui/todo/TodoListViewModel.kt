@@ -20,6 +20,7 @@ class TodoListViewModel: ViewModel() {
 
     private val _uiState = MutableStateFlow(TodoListUiState())
     val uiState = _uiState.asStateFlow()
+    private val _collapsedTodoHashMap: HashMap<String, MutableList<TodoModel>> = hashMapOf()
     private val _todoHashMap: HashMap<String, SnapshotStateList<TodoModel>> = hashMapOf()
     private val _events = MutableSharedFlow<TodoListEvent>()
     val events = _events.asSharedFlow()
@@ -59,7 +60,29 @@ class TodoListViewModel: ViewModel() {
             is TodoListAction.ItemOnLongClick -> itemOnLongClick(action.key, action.value)
             TodoListAction.CancelOnClick -> cancelOnClick()
             TodoListAction.DeleteOnClick -> deleteOnClick()
+            is TodoListAction.CollapseListGroup -> collapseListGroup(action.key)
+            is TodoListAction.ExpandListGroup -> expandListGroup(action.key)
         }
+    }
+
+    private fun expandListGroup(key: String) {
+        val items = _collapsedTodoHashMap.get(key) ?: mutableListOf()
+        _todoHashMap.get(key)?.let { stateList ->
+            stateList.addAll(items)
+        }
+
+        _collapsedTodoHashMap.remove(key)
+    }
+
+    private fun collapseListGroup(key: String) {
+        val items = mutableListOf<TodoModel>()
+        _todoHashMap.get(key)?.let { stateList ->
+
+            items.addAll(stateList)
+            stateList.clear()
+        }
+
+        _collapsedTodoHashMap.put(key, items)
     }
 
     private fun cancelOnClick() {

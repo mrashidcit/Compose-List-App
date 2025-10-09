@@ -123,8 +123,7 @@ private fun TodoLazyColumn(
             stickyHeader(
                 key = key
             ) {
-                Text(
-                    text = key,
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
@@ -132,7 +131,33 @@ private fun TodoLazyColumn(
                             shape = RoundedCornerShape(20.dp)
                         )
                         .padding(16.dp)
-                )
+                ) {
+                    Text(
+                        text = key,
+                        modifier = Modifier
+                            .weight(1f)
+                    )
+
+                    Icon(
+                        imageVector = if (values.isEmpty())
+                            Icons.Default.KeyboardArrowDown
+                        else
+                            Icons.Default.KeyboardArrowUp,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .clickable {
+                                val newAction = if (values.isEmpty())
+                                    TodoListAction.ExpandListGroup(key)
+                                else
+                                    TodoListAction.CollapseListGroup(key)
+
+                                onAction(newAction)
+                            }
+                    )
+
+
+
+                }
             }
 
             items(values) { todo ->
