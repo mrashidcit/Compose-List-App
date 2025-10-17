@@ -1,7 +1,10 @@
 package com.rashid.saleem.listapp.ui.todo
 
+import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rashid.saleem.listapp.data.models.TodoModel
@@ -13,26 +16,35 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
+import java.util.Comparator
 
 class TodoListViewModel: ViewModel() {
+
+    private val tag = "TodoListViewModel"
 
     private val repository: TodoRepository = TodoRepository()
 
     private val _uiState = MutableStateFlow(TodoListUiState())
     val uiState = _uiState.asStateFlow()
     private val _collapsedTodoHashMap: HashMap<String, MutableList<TodoModel>> = hashMapOf()
-    private val _todoHashMap: HashMap<String, SnapshotStateList<TodoModel>> = hashMapOf()
+    private val _todoHashMap: SnapshotStateMap<String, SnapshotStateList<TodoModel>> = mutableStateMapOf()
     private val _events = MutableSharedFlow<TodoListEvent>()
     val events = _events.asSharedFlow()
 
     val todoMap: Map<String, List<TodoModel>>
-        get() = _todoHashMap
+        get() = _todoHashMap.toSortedMap(Comparator.reverseOrder())
 
 
     init {
 
+        fetchTodos()
+    }
+
+    private fun fetchTodos(lastItemId: Int = -1) {
         val items = repository
-            .getItems()
+            .getItems(
+                lastItemId = lastItemId
+            )
             .map {
 
                 val isoDateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
@@ -49,7 +61,16 @@ class TodoListViewModel: ViewModel() {
                 }
             }
 
-        _todoHashMap.putAll(items)
+        items.forEach { (key, stateList) ->
+
+            val existingStateList = _todoHashMap.get(key)
+            if (existingStateList != null) {
+                existingStateList.addAll(stateList)
+            } else {
+                _todoHashMap.put(key, stateList)
+            }
+
+        }
     }
 
     fun onAction(action: TodoListAction) {
@@ -62,7 +83,17 @@ class TodoListViewModel: ViewModel() {
             TodoListAction.DeleteOnClick -> deleteOnClick()
             is TodoListAction.CollapseListGroup -> collapseListGroup(action.key)
             is TodoListAction.ExpandListGroup -> expandListGroup(action.key)
+            TodoListAction.FetchNextPage -> fetchNextPage()
         }
+    }
+
+    private fun fetchNextPage() {
+        val key = todoMap.keys.last()
+        val stateList = todoMap.get(key) ?: return
+        val lastItem = stateList.last()
+        Log.d(tag, "fetchNextPage: lastItem = $lastItem")
+        
+        fetchTodos(lastItem.id)
     }
 
     private fun expandListGroup(key: String) {

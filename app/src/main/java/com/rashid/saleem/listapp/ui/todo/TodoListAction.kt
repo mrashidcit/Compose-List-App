@@ -12,5 +12,6 @@ sealed interface TodoListAction {
     data class ExpandListGroup(val key: String): TodoListAction
     data object CancelOnClick: TodoListAction
     data object DeleteOnClick: TodoListAction
+    data object FetchNextPage: TodoListAction
 
 }
