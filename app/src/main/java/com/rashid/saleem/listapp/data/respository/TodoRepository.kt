@@ -6,10 +6,26 @@ import com.rashid.saleem.listapp.data.models.dummyTodoList
 class TodoRepository {
     private val todoArrayList: ArrayList<TodoModel> = arrayListOf<TodoModel>().apply {
         addAll(dummyTodoList())
+
+        sortByDescending { it.createdAt }
     }
 
-    fun getItems(): List<TodoModel> {
-        return todoArrayList
+    fun getItems(lastItemId: Int = -1, pageSize: Int = 10): List<TodoModel> {
+
+        if (lastItemId == -1)
+            return todoArrayList.subList(0, 10)
+
+        val fromIndex = todoArrayList.indexOfFirst {
+            it.id == lastItemId
+        } + 1
+        if (fromIndex > todoArrayList.lastIndex)
+            return emptyList()
+
+        var toIndex = fromIndex + pageSize
+        if (toIndex > todoArrayList.lastIndex)
+            toIndex = todoArrayList.lastIndex
+
+        return todoArrayList.subList(fromIndex, toIndex)
     }
 
     fun insert(value: TodoModel) {
