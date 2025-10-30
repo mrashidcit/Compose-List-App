@@ -13,5 +13,6 @@ sealed interface TodoListAction {
     data object CancelOnClick: TodoListAction
     data object DeleteOnClick: TodoListAction
     data object FetchNextPage: TodoListAction
+    data object RefreshData: TodoListAction
 
 }

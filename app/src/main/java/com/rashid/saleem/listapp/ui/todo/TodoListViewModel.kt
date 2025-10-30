@@ -9,6 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rashid.saleem.listapp.data.models.TodoModel
 import com.rashid.saleem.listapp.data.respository.TodoRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -40,7 +42,15 @@ class TodoListViewModel: ViewModel() {
         fetchTodos()
     }
 
-    private fun fetchTodos(lastItemId: Int = -1) {
+    private fun fetchTodos(lastItemId: Int = -1) = viewModelScope.launch(Dispatchers.IO) {
+
+        if (lastItemId == -1) {
+            _todoHashMap.clear()
+            _collapsedTodoHashMap.clear()
+        }
+
+        delay(4000L)
+
         val items = repository
             .getItems(
                 lastItemId = lastItemId
@@ -71,6 +81,8 @@ class TodoListViewModel: ViewModel() {
             }
 
         }
+
+        hidePullToRefreshLoader()
     }
 
     fun onAction(action: TodoListAction) {
@@ -84,11 +96,35 @@ class TodoListViewModel: ViewModel() {
             is TodoListAction.CollapseListGroup -> collapseListGroup(action.key)
             is TodoListAction.ExpandListGroup -> expandListGroup(action.key)
             TodoListAction.FetchNextPage -> fetchNextPage()
+            TodoListAction.RefreshData -> refreshData()
+        }
+    }
+
+    private fun refreshData() {
+
+        showPullToRefreshLoader()
+
+        fetchTodos()
+    }
+
+    private fun showPullToRefreshLoader() {
+        _uiState.update {
+            it.copy(
+                showPullToRefreshLoader = true
+            )
+        }
+    }
+
+    private fun hidePullToRefreshLoader() {
+        _uiState.update {
+            it.copy(
+                showPullToRefreshLoader = false
+            )
         }
     }
 
     private fun fetchNextPage() {
-        val key = todoMap.keys.last()
+        val key = todoMap.keys.lastOrNull() ?: return
         val stateList = todoMap.get(key) ?: return
         val lastItem = stateList.last()
         Log.d(tag, "fetchNextPage: lastItem = $lastItem")

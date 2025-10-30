@@ -1,5 +1,6 @@
 package com.rashid.saleem.listapp.ui.todo
 
 data class TodoListUiState(
-    val isSelectionModeEnabled: Boolean = false
+    val isSelectionModeEnabled: Boolean = false,
+    val showPullToRefreshLoader: Boolean = false
 )

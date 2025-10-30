@@ -24,10 +24,13 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +51,7 @@ import com.rashid.saleem.listapp.R
 import com.rashid.saleem.listapp.data.models.TodoModel
 import com.rashid.saleem.listapp.ui.theme.ListAppTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodoListContent(
     uiState: TodoListUiState,
@@ -54,10 +59,34 @@ fun TodoListContent(
     onAction: (TodoListAction) -> Unit
 ) {
 
+    val pullToRefreshState = rememberPullToRefreshState()
+
+    LaunchedEffect(pullToRefreshState.isRefreshing) {
+
+        if (pullToRefreshState.isRefreshing) {
+            onAction(TodoListAction.RefreshData)
+        }
+    }
+
+    LaunchedEffect(uiState.showPullToRefreshLoader) {
+
+        if (!uiState.showPullToRefreshLoader) {
+            pullToRefreshState.endRefresh()
+        }
+    }
+
+
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(pullToRefreshState.nestedScrollConnection)
     ) {
         TodoLazyColumn(todoList, onAction)
+
+        PullToRefreshContainer(
+            state = pullToRefreshState,
+            modifier = Modifier.align(Alignment.TopCenter)
+        )
 
         if (uiState.isSelectionModeEnabled) {
             ButtonsContainer(
