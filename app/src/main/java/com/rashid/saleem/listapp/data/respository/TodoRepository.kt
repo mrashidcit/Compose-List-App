@@ -10,22 +10,41 @@ class TodoRepository {
         sortByDescending { it.createdAt }
     }
 
-    fun getItems(lastItemId: Int = -1, pageSize: Int = 10): List<TodoModel> {
+    fun getItems(
+        lastItemId: Int = -1,
+        pageSize: Int = 10,
+        searchQuery: String = "",
+    ): List<TodoModel> {
 
-        if (lastItemId == -1)
-            return todoArrayList.subList(0, 10)
+        val tempTodoArrayList = if (searchQuery.isNotEmpty()) {
+            todoArrayList.filter { todo ->
+                todo.title.contains(searchQuery, true) ||
+                        todo.description.contains(searchQuery, true)
+            }
+        } else {
+            todoArrayList
+        }
 
-        val fromIndex = todoArrayList.indexOfFirst {
+
+
+        if (lastItemId == -1) {
+            return if (tempTodoArrayList.size < pageSize)
+                tempTodoArrayList
+            else
+                tempTodoArrayList.subList(0, pageSize)
+        }
+
+        val fromIndex = tempTodoArrayList.indexOfFirst {
             it.id == lastItemId
         } + 1
-        if (fromIndex > todoArrayList.lastIndex)
+        if (fromIndex > tempTodoArrayList.lastIndex)
             return emptyList()
 
         var toIndex = fromIndex + pageSize
-        if (toIndex > todoArrayList.lastIndex)
-            toIndex = todoArrayList.lastIndex
+        if (toIndex > tempTodoArrayList.lastIndex)
+            toIndex = tempTodoArrayList.lastIndex
 
-        return todoArrayList.subList(fromIndex, toIndex)
+        return tempTodoArrayList.subList(fromIndex, toIndex)
     }
 
     fun insert(value: TodoModel) {
