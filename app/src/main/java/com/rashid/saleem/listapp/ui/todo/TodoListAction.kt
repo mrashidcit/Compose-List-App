@@ -10,9 +10,11 @@ sealed interface TodoListAction {
     data class ItemOnClick(val key: String, val value: TodoModel): TodoListAction
     data class CollapseListGroup(val key: String): TodoListAction
     data class ExpandListGroup(val key: String): TodoListAction
+    data class SearchOnValueChange(val value: String): TodoListAction
     data object CancelOnClick: TodoListAction
     data object DeleteOnClick: TodoListAction
     data object FetchNextPage: TodoListAction
     data object RefreshData: TodoListAction
+    data object SearchIconOnClick: TodoListAction
 
 }

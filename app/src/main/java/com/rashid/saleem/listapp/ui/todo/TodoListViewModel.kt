@@ -42,18 +42,26 @@ class TodoListViewModel: ViewModel() {
         fetchTodos()
     }
 
-    private fun fetchTodos(lastItemId: Int = -1) = viewModelScope.launch(Dispatchers.IO) {
+    private fun fetchTodos(
+        lastItemId: Int = -1,
+        searchQuery: String = uiState.value.searchQuery,
+        shouldShowFullScreenLoader: Boolean = true,
+    ) = viewModelScope.launch(Dispatchers.IO) {
+
+        if (shouldShowFullScreenLoader) showLoader()
+
 
         if (lastItemId == -1) {
             _todoHashMap.clear()
             _collapsedTodoHashMap.clear()
         }
 
-        delay(4000L)
+        delay(1000L)
 
         val items = repository
             .getItems(
-                lastItemId = lastItemId
+                lastItemId = lastItemId,
+                searchQuery = searchQuery
             )
             .map {
 
@@ -82,8 +90,27 @@ class TodoListViewModel: ViewModel() {
 
         }
 
+        if (shouldShowFullScreenLoader) hideLoader()
         hidePullToRefreshLoader()
     }
+
+    private fun showLoader() {
+        _uiState.update {
+            it.copy(
+                showLoader = true
+            )
+        }
+    }
+
+    private fun hideLoader() {
+        _uiState.update {
+            it.copy(
+                showLoader = false
+            )
+        }
+    }
+
+
 
     fun onAction(action: TodoListAction) {
         when(action) {
@@ -97,6 +124,18 @@ class TodoListViewModel: ViewModel() {
             is TodoListAction.ExpandListGroup -> expandListGroup(action.key)
             TodoListAction.FetchNextPage -> fetchNextPage()
             TodoListAction.RefreshData -> refreshData()
+            TodoListAction.SearchIconOnClick -> fetchTodos(
+                searchQuery = uiState.value.searchQuery
+            )
+            is TodoListAction.SearchOnValueChange -> searchOnValueChange(action.value)
+        }
+    }
+
+    private fun searchOnValueChange(value: String) {
+        _uiState.update {
+            it.copy(
+                searchQuery = value
+            )
         }
     }
 
@@ -104,7 +143,9 @@ class TodoListViewModel: ViewModel() {
 
         showPullToRefreshLoader()
 
-        fetchTodos()
+        fetchTodos(
+            shouldShowFullScreenLoader = false
+        )
     }
 
     private fun showPullToRefreshLoader() {
