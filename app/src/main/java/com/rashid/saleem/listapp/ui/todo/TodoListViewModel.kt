@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.rashid.saleem.listapp.data.models.TodoModel
 import com.rashid.saleem.listapp.data.respository.TodoRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +48,7 @@ class TodoListViewModel: ViewModel() {
         searchQuery: String = uiState.value.searchQuery,
         shouldShowFullScreenLoader: Boolean = true,
     ) = viewModelScope.launch(Dispatchers.IO) {
+        Log.d(tag, "fetchTodos: searchQuery = $searchQuery")
 
         if (shouldShowFullScreenLoader) showLoader()
 
@@ -92,6 +94,8 @@ class TodoListViewModel: ViewModel() {
 
         if (shouldShowFullScreenLoader) hideLoader()
         hidePullToRefreshLoader()
+
+        Log.d(tag, "fetchTodos: END")
     }
 
     private fun showLoader() {
@@ -131,12 +135,25 @@ class TodoListViewModel: ViewModel() {
         }
     }
 
+    private var _searchQueryJob: Job? = null
+
     private fun searchOnValueChange(value: String) {
         _uiState.update {
             it.copy(
                 searchQuery = value
             )
         }
+
+        _searchQueryJob?.cancel()
+        _searchQueryJob = null
+        _searchQueryJob = viewModelScope.launch {
+
+            delay(2000L)
+
+            fetchTodos()
+        }
+
+
     }
 
     private fun refreshData() {
