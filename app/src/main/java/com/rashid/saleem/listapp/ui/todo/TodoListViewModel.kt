@@ -73,14 +73,22 @@ class TodoListViewModel: ViewModel() {
 
                 it.copy(
                     presentableCreatedAt = it.createdAt.format(isoDateFormatter),
-                    title = if (searchQuery.isEmpty())
+                    title = if (searchQuery.isEmpty()) {
                         it.title
-                    else
-                        it.title.replace(searchQuery, "<b>$searchQuery</b>", true),
-                    description = if (searchQuery.isEmpty())
+                    } else {
+                        val regex = Regex(searchQuery, RegexOption.IGNORE_CASE)
+                        regex.replace(it.title) { matchResult ->
+                            "<b>${matchResult.value}</b>"
+                        }
+                    },
+                    description = if (searchQuery.isEmpty()) {
                         it.description
-                    else
-                        it.description.replace(searchQuery, "<b>$searchQuery</b>", true)
+                    }else {
+                        val regex = Regex(searchQuery, RegexOption.IGNORE_CASE)
+                        regex.replace(it.description) { matchResult ->
+                            "<b>${matchResult.value}</b>"
+                        }
+                    }
                 )
             }
             .sortedByDescending { it.createdAt }
