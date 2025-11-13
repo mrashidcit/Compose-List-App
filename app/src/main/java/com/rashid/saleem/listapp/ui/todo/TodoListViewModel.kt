@@ -1,5 +1,6 @@
 package com.rashid.saleem.listapp.ui.todo
 
+import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -43,6 +44,7 @@ class TodoListViewModel: ViewModel() {
         fetchTodos()
     }
 
+    @SuppressLint("NewApi")
     private fun fetchTodos(
         lastItemId: Int = -1,
         searchQuery: String = uiState.value.searchQuery,
@@ -70,7 +72,15 @@ class TodoListViewModel: ViewModel() {
                 val isoDateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
 
                 it.copy(
-                    presentableCreatedAt = it.createdAt.format(isoDateFormatter)
+                    presentableCreatedAt = it.createdAt.format(isoDateFormatter),
+                    title = if (searchQuery.isEmpty())
+                        it.title
+                    else
+                        it.title.replace(searchQuery, "<b>$searchQuery</b>", true),
+                    description = if (searchQuery.isEmpty())
+                        it.description
+                    else
+                        it.description.replace(searchQuery, "<b>$searchQuery</b>", true)
                 )
             }
             .sortedByDescending { it.createdAt }
