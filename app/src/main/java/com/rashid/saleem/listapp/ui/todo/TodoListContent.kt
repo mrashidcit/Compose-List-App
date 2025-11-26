@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
@@ -31,10 +32,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -284,7 +291,7 @@ private fun TodoLazyColumn(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun ListItem(
     todo: TodoModel,
@@ -294,6 +301,87 @@ private fun ListItem(
     deleteOnClick: () -> Unit
 ) {
 
+    /**
+    val swipeState = rememberSwipeToDismissBoxState(
+        confirmValueChange = {
+
+            it == SwipeToDismissBoxValue.EndToStart
+        }
+    )
+    */
+
+    val density = LocalDensity.current
+    val positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val swipeState = remember(todo.id) {
+        SwipeToDismissBoxState(
+            initialValue = SwipeToDismissBoxValue.Settled,
+            density = density,
+            confirmValueChange = {
+
+                it == SwipeToDismissBoxValue.EndToStart
+            },
+            positionalThreshold = positionalThreshold
+        )
+    }
+
+
+    LaunchedEffect(swipeState.currentValue) {
+        when (swipeState.currentValue) {
+            SwipeToDismissBoxValue.StartToEnd -> Unit
+            SwipeToDismissBoxValue.EndToStart -> deleteOnClick()
+            SwipeToDismissBoxValue.Settled -> Unit
+        }
+    }
+
+    SwipeToDismissBox(
+        state = swipeState,
+        backgroundContent = {
+            when (swipeState.dismissDirection) {
+                SwipeToDismissBoxValue.StartToEnd -> Unit
+                SwipeToDismissBoxValue.EndToStart -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                color = Color.Red,
+                                shape = RoundedCornerShape(20.dp)
+                            )
+                            .padding(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = null,
+                            modifier = Modifier.align(Alignment.CenterEnd),
+                            tint = Color.White
+                        )
+                    }
+                }
+                SwipeToDismissBoxValue.Settled -> Unit
+            }
+        }
+    ) {
+        ListItemContent(
+            todo = todo,
+            itemOnLongClick = itemOnLongClick,
+            itemOnClick = itemOnClick,
+            deleteOnClick = deleteOnClick,
+            onCheckedChange = onCheckedChange
+        )
+    }
+
+
+
+}
+
+@Composable
+@OptIn(ExperimentalFoundationApi::class)
+private fun ListItemContent(
+    todo: TodoModel,
+    itemOnLongClick: () -> Unit,
+    itemOnClick: () -> Unit,
+    deleteOnClick: () -> Unit,
+    onCheckedChange: (Boolean) -> Unit
+) {
     var expandIconVisibility by remember {
         mutableStateOf(false)
     }
@@ -382,7 +470,6 @@ private fun ListItem(
             onCheckedChange = onCheckedChange
         )
     }
-
 }
 
 @Preview
